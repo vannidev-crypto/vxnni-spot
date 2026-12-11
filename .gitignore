@@ -1,0 +1,59 @@
+# ══════════════════════════════════════════════
+# vxnniSpot — .gitignore
+# ══════════════════════════════════════════════
+
+# ── Configuración con credenciales reales ──
+js/config.js
+
+# ── Node (si en algún momento agregas build tools) ──
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+package-lock.json
+
+# ── Build / dist ──
+dist/
+build/
+.cache/
+
+# ── Variables de entorno (nunca subir) ──
+.env
+.env.local
+.env.production
+.env.*.local
+
+# ── Editores ──
+.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# ── Logs ──
+*.log
+logs/
+
+# ── Temporales ──
+*.tmp
+*.temp
+.cache/
+
+# ── Secretos y archivos locales (GitHub) ──
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+recovery-codes.txt
+*recovery*codes*
+credentials.json
+service-account*.json

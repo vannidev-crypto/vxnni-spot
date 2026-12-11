@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="vxnniSpot — Tu universo musical sin límites" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>vxnniSpot</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            vx: {
+              bg:      '#0a0a0f',
+              surface: '#111118',
+              card:    '#16161f',
+              border:  '#1e1e2e',
+              accent:  '#c084fc',
+              accentAlt: '#38bdf8',
+              neon:    '#a78bfa',
+              pink:    '#f472b6',
+              green:   '#4ade80',
+              text:    '#e2e8f0',
+              muted:   '#64748b',
+              subtle:  '#1e1e2e',
+            }
+          },
+          animation: {
+            'spin-slow': 'spin 8s linear infinite',
+            'pulse-neon': 'pulseNeon 2s ease-in-out infinite',
+            'slide-up': 'slideUp 0.3s ease-out',
+            'fade-in': 'fadeIn 0.4s ease-out',
+            'wave': 'wave 1.2s ease-in-out infinite',
+          },
+          keyframes: {
+            pulseNeon: {
+              '0%, 100%': { boxShadow: '0 0 5px #c084fc, 0 0 20px #c084fc40' },
+              '50%':       { boxShadow: '0 0 20px #c084fc, 0 0 60px #c084fc60' },
+            },
+            slideUp: {
+              '0%':   { transform: 'translateY(20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)',    opacity: '1' },
+            },
+            fadeIn: {
+              '0%':   { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            wave: {
+              '0%, 100%': { transform: 'scaleY(0.4)' },
+              '50%':       { transform: 'scaleY(1.2)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body class="bg-vx-bg text-vx-text font-body overflow-hidden h-screen">
+
+  <!-- ══════════════════════════════════════════════
+       AUTH SCREEN
+  ══════════════════════════════════════════════ -->
+  <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center">
+    <canvas id="auth-canvas" class="absolute inset-0 w-full h-full"></canvas>
+    <div class="relative z-10 w-full max-w-md mx-4 animate-fade-in">
+      <!-- Logo -->
+      <div class="text-center mb-10">
+        <div class="inline-flex items-center gap-2 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vx-accent to-vx-pink flex items-center justify-center shadow-lg" style="box-shadow:0 0 30px #c084fc60">
+            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </div>
+          <span class="font-display font-800 text-3xl tracking-tight">vxnni<span class="text-vx-accent">Spot</span></span>
+        </div>
+        <p class="text-vx-muted font-body text-sm">Tu universo musical sin límites</p>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="bg-vx-card border border-vx-border rounded-2xl p-8 backdrop-blur-xl" style="box-shadow:0 25px 80px #00000080">
+        <!-- Tabs -->
+        <div class="flex bg-vx-surface rounded-xl p-1 mb-6 gap-1">
+          <button onclick="authTab('login')" id="tab-login" class="auth-tab active flex-1 py-2.5 rounded-lg text-sm font-display font-600 transition-all">Iniciar sesión</button>
+          <button onclick="authTab('register')" id="tab-register" class="auth-tab flex-1 py-2.5 rounded-lg text-sm font-display font-600 transition-all">Registrarse</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="form-login" class="auth-form space-y-4">
+          <div class="input-group">
+            <label class="block text-xs font-mono text-vx-muted mb-1.5 uppercase tracking-widest">Usuario</label>
+            <input id="login-user" type="text" placeholder="tu_nombre" class="vx-input w-full" autocomplete="username" />
+          </div>
+          <div class="input-group">
+            <label class="block text-xs font-mono text-vx-muted mb-1.5 uppercase tracking-widest">Contraseña</label>
+            <input id="login-pass" type="password" placeholder="••••••••" class="vx-input w-full" autocomplete="current-password" />
+          </div>
+          <div id="login-error" class="hidden text-red-400 text-xs font-mono bg-red-400/10 rounded-lg px-3 py-2"></div>
+          <button onclick="handleLogin()" class="vx-btn-primary w-full mt-2">Entrar</button>
+          <button onclick="handleGuestLogin()" class="vx-btn-ghost w-full text-sm">Continuar como invitado</button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="form-register" class="auth-form hidden space-y-4">
+          <div class="input-group">
+            <label class="block text-xs font-mono text-vx-muted mb-1.5 uppercase tracking-widest">Nombre de usuario</label>
+            <input id="reg-user" type="text" placeholder="cool_user_99" class="vx-input w-full" autocomplete="username" />
+          </div>
+          <div class="input-group">
+            <label class="block text-xs font-mono text-vx-muted mb-1.5 uppercase tracking-widest">Email</label>
+            <input id="reg-email" type="email" placeholder="tu@email.com" class="vx-input w-full" autocomplete="email" />
+          </div>
+          <div class="input-group">
+            <label class="block text-xs font-mono text-vx-muted mb-1.5 uppercase tracking-widest">Contraseña</label>
+            <input id="reg-pass" type="password" placeholder="mínimo 6 caracteres" class="vx-input w-full" autocomplete="new-password" />
+          </div>
+          <div id="reg-error" class="hidden text-red-400 text-xs font-mono bg-red-400/10 rounded-lg px-3 py-2"></div>
+          <div id="reg-success" class="hidden text-vx-green text-xs font-mono bg-green-400/10 rounded-lg px-3 py-2"></div>
+          <button onclick="handleRegister()" class="vx-btn-primary w-full mt-2">Crear cuenta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       MAIN APP
+  ══════════════════════════════════════════════ -->
+  <div id="app" class="hidden h-screen flex flex-col">
+
+    <!-- Top Bar (mobile) -->
+    <header class="md:hidden flex items-center justify-between px-4 py-3 bg-vx-surface border-b border-vx-border z-30 relative">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-vx-accent to-vx-pink flex items-center justify-center" style="box-shadow:0 0 12px #c084fc50">
+          <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+        </div>
+        <span class="font-display font-800 text-lg">vxnni<span class="text-vx-accent">Spot</span></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="online-indicator" class="w-2 h-2 rounded-full bg-vx-green transition-colors" title="Online"></div>
+        <button id="mobile-search-btn" onclick="mobileSearchToggle()" class="p-2 rounded-lg hover:bg-vx-border transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </button>
+        <button onclick="showUserMenu()" class="w-8 h-8 rounded-full bg-gradient-to-br from-vx-accent to-vx-pink flex items-center justify-center text-xs font-mono font-700 text-white">
+          <span id="user-avatar-mobile">?</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex flex-1 overflow-hidden">
+
+      <!-- ─── SIDEBAR ─── -->
+      <aside id="sidebar" class="hidden md:flex flex-col w-64 bg-vx-surface border-r border-vx-border flex-shrink-0 overflow-y-auto z-20">
+        <!-- Logo -->
+        <div class="px-5 py-5 border-b border-vx-border">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-vx-accent to-vx-pink flex items-center justify-center" style="box-shadow:0 0 20px #c084fc50">
+              <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            </div>
+            <span class="font-display font-800 text-xl tracking-tight">vxnni<span class="text-vx-accent">Spot</span></span>
+          </div>
+        </div>
+
+        <!-- Nav -->
+        <nav class="px-3 py-4 space-y-1">
+          <button onclick="navigate('home')" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-display font-600 transition-all" data-page="home">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Inicio
+          </button>
+          <button onclick="navigate('search')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-display font-600 transition-all" data-page="search">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Buscar
+          </button>
+          <button onclick="navigate('library')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-display font-600 transition-all" data-page="library">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+            Tu biblioteca
+          </button>
+          <button onclick="navigate('liked')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-display font-600 transition-all" data-page="liked">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            Me gusta
+          </button>
+        </nav>
+
+        <!-- Playlists -->
+        <div class="px-3 mt-2 flex-1">
+          <div class="flex items-center justify-between px-3 py-2 mb-2">
+            <span class="text-xs font-mono text-vx-muted uppercase tracking-widest">Playlists</span>
+            <button onclick="showCreatePlaylist()" class="w-6 h-6 rounded-lg bg-vx-accent/20 hover:bg-vx-accent/40 text-vx-accent flex items-center justify-center transition-all text-lg leading-none">+</button>
+          </div>
+          <div id="sidebar-playlists" class="space-y-0.5 pb-4"></div>
+        </div>
+
+        <!-- User Profile -->
+        <div class="px-3 py-4 border-t border-vx-border">
+          <div class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-vx-border cursor-pointer transition-all" onclick="showUserMenu()">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-vx-accent to-vx-pink flex items-center justify-center text-xs font-mono font-700 text-white flex-shrink-0">
+              <span id="user-avatar">?</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p id="user-display-name" class="text-sm font-display font-600 truncate">Usuario</p>
+              <p class="text-xs font-mono text-vx-muted">Free</p>
+            </div>
+            <div id="online-indicator-sidebar" class="w-2 h-2 rounded-full bg-vx-green flex-shrink-0"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ─── CONTENT AREA ─── -->
+      <main id="content-area" class="flex-1 overflow-y-auto bg-vx-bg relative">
+        <!-- Three.js Background Canvas -->
+        <canvas id="bg-canvas" class="fixed inset-0 pointer-events-none z-0" style="opacity:0.15"></canvas>
+
+        <!-- Pages -->
+        <div id="page-home"   class="page-content hidden p-6 relative z-10"></div>
+        <div id="page-search" class="page-content hidden p-6 relative z-10"></div>
+        <div id="page-library" class="page-content hidden p-6 relative z-10"></div>
+        <div id="page-liked"  class="page-content hidden p-6 relative z-10"></div>
+        <div id="page-playlist" class="page-content hidden p-6 relative z-10"></div>
+      </main>
+    </div>
+
+    <!-- ─── MINI PLAYER ─── -->
+    <div id="mini-player" class="hidden flex-col border-t border-vx-border bg-vx-surface/95 backdrop-blur-xl z-30 relative" style="box-shadow:0 -10px 40px #00000060">
+      <!-- Progress Bar -->
+      <div class="relative h-1 bg-vx-border cursor-pointer group" id="progress-bar-container" onclick="seekTo(event)">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-vx-accent to-vx-pink transition-none relative" style="width:0%">
+          <div class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow opacity-0 group-hover:opacity-100 transition-opacity" style="box-shadow:0 0 8px #c084fc"></div>
+        </div>
+      </div>
+
+      <!-- Player Content -->
+      <div class="flex items-center px-4 py-3 gap-3">
+        <!-- Thumbnail / Video Toggle -->
+        <div class="relative flex-shrink-0 cursor-pointer" onclick="toggleVideoPlayer()" id="player-thumb-wrap">
+          <div id="player-thumb-container" class="w-14 h-14 rounded-xl overflow-hidden bg-vx-card relative" style="box-shadow:0 0 20px #c084fc30">
+            <img id="player-thumb" src="" alt="" class="w-full h-full object-cover" />
+            <div id="player-thumb-overlay" class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+              <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <!-- Vinyl spin effect -->
+            <div id="vinyl-effect" class="absolute inset-0 rounded-xl border-2 border-vx-accent/20 hidden"></div>
+          </div>
+          <!-- Wave animation (when playing) -->
+          <div id="wave-bars" class="absolute -bottom-1 left-1/2 -translate-x-1/2 flex gap-0.5 hidden">
+            <div class="wave-bar w-0.5 h-3 bg-vx-accent rounded-full" style="animation-delay:0s"></div>
+            <div class="wave-bar w-0.5 h-3 bg-vx-accent rounded-full" style="animation-delay:0.2s"></div>
+            <div class="wave-bar w-0.5 h-3 bg-vx-accent rounded-full" style="animation-delay:0.4s"></div>
+            <div class="wave-bar w-0.5 h-3 bg-vx-accent rounded-full" style="animation-delay:0.1s"></div>
+          </div>
+        </div>
+
+        <!-- Track Info -->
+        <div class="flex-1 min-w-0">
+          <p id="player-title" class="text-sm font-display font-600 truncate">—</p>
+          <p id="player-artist" class="text-xs font-mono text-vx-muted truncate">Selecciona una canción</p>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="player-time-current" class="text-xs font-mono text-vx-muted">0:00</span>
+            <span class="text-xs font-mono text-vx-muted">/</span>
+            <span id="player-time-total" class="text-xs font-mono text-vx-muted">0:00</span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="like-btn" onclick="toggleLikeCurrent()" class="p-2 rounded-lg hover:bg-vx-border transition-colors text-vx-muted hover:text-vx-pink" title="Me gusta">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button onclick="prevTrack()" class="p-2 rounded-lg hover:bg-vx-border transition-colors text-vx-muted hover:text-vx-text">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button onclick="togglePlay()" id="play-btn" class="w-10 h-10 rounded-xl bg-gradient-to-br from-vx-accent to-vx-pink flex items-center justify-center text-white transition-all hover:scale-105 active:scale-95 flex-shrink-0" style="box-shadow:0 0 20px #c084fc50">
+            <svg id="play-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pause-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button onclick="nextTrack()" class="p-2 rounded-lg hover:bg-vx-border transition-colors text-vx-muted hover:text-vx-text">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button onclick="toggleShuffle()" id="shuffle-btn" class="hidden md:flex p-2 rounded-lg hover:bg-vx-border transition-colors text-vx-muted hover:text-vx-accent" title="Aleatorio">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          </button>
+          <div class="hidden md:flex items-center gap-2">
+            <svg class="w-3 h-3 text-vx-muted flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            <input type="range" id="volume-slider" min="0" max="100" value="80" class="vx-range w-20" oninput="setVolume(this.value)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="md:hidden flex bg-vx-surface border-t border-vx-border z-30">
+      <button onclick="navigate('home')" class="mobile-nav-item flex-1 flex flex-col items-center py-2 gap-1" data-page="home">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span class="text-xs font-mono">Inicio</span>
+      </button>
+      <button onclick="navigate('search')" class="mobile-nav-item flex-1 flex flex-col items-center py-2 gap-1" data-page="search">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <span class="text-xs font-mono">Buscar</span>
+      </button>
+      <button onclick="navigate('library')" class="mobile-nav-item flex-1 flex flex-col items-center py-2 gap-1" data-page="library">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+        <span class="text-xs font-mono">Biblioteca</span>
+      </button>
+      <button onclick="navigate('liked')" class="mobile-nav-item flex-1 flex flex-col items-center py-2 gap-1" data-page="liked">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span class="text-xs font-mono">Me gusta</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       VIDEO PLAYER MODAL
+  ══════════════════════════════════════════════ -->
+  <div id="video-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <p id="video-modal-title" class="font-display font-700 text-lg"></p>
+          <p id="video-modal-artist" class="text-vx-muted text-sm font-mono"></p>
+        </div>
+        <button onclick="closeVideoModal()" class="p-2 rounded-xl bg-vx-surface hover:bg-vx-border transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="relative rounded-2xl overflow-hidden bg-black" style="padding-top:56.25%;box-shadow:0 0 60px #c084fc30">
+        <div id="youtube-player-container" class="absolute inset-0"></div>
+        <div id="offline-video-fallback" class="absolute inset-0 hidden flex items-center justify-center bg-vx-card">
+          <div class="text-center">
+            <div class="w-20 h-20 rounded-2xl overflow-hidden mx-auto mb-4">
+              <img id="offline-thumb" src="" class="w-full h-full object-cover" />
+            </div>
+            <p class="text-vx-muted text-sm font-mono">Sin conexión — modo audio</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       CREATE PLAYLIST MODAL
+  ══════════════════════════════════════════════ -->
+  <div id="playlist-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-vx-card border border-vx-border rounded-2xl p-6 w-full max-w-sm animate-slide-up" style="box-shadow:0 25px 80px #00000080">
+      <h3 class="font-display font-700 text-lg mb-4">Nueva playlist</h3>
+      <input id="playlist-name-input" type="text" placeholder="Nombre de la playlist..." class="vx-input w-full mb-3" maxlength="50" />
+      <textarea id="playlist-desc-input" placeholder="Descripción (opcional)" class="vx-input w-full h-20 resize-none mb-4" maxlength="200"></textarea>
+      <div class="flex gap-2">
+        <button onclick="closePlaylistModal()" class="vx-btn-ghost flex-1">Cancelar</button>
+        <button onclick="createPlaylist()" class="vx-btn-primary flex-1">Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       ADD TO PLAYLIST MODAL
+  ══════════════════════════════════════════════ -->
+  <div id="add-to-playlist-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-vx-card border border-vx-border rounded-2xl p-6 w-full max-w-sm animate-slide-up" style="box-shadow:0 25px 80px #00000080">
+      <h3 class="font-display font-700 text-lg mb-4">Añadir a playlist</h3>
+      <div id="playlist-picker" class="space-y-2 max-h-64 overflow-y-auto mb-4"></div>
+      <button onclick="closeAddToPlaylist()" class="vx-btn-ghost w-full">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       USER MENU
+  ══════════════════════════════════════════════ -->
+  <div id="user-menu" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onclick="closeUserMenu()">
+    <div class="absolute bottom-0 right-0 md:bottom-auto md:top-auto md:right-4 w-full md:w-64 bg-vx-card border border-vx-border rounded-t-2xl md:rounded-2xl p-4 animate-slide-up" style="box-shadow:0 -10px 40px #00000060" onclick="event.stopPropagation()">
+      <div class="flex items-center gap-3 pb-4 border-b border-vx-border mb-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-vx-accent to-vx-pink flex items-center justify-center font-mono font-700 text-white">
+          <span id="menu-avatar">?</span>
+        </div>
+        <div>
+          <p id="menu-username" class="font-display font-600 text-sm"></p>
+          <p id="menu-email" class="text-xs text-vx-muted font-mono truncate max-w-[140px]"></p>
+        </div>
+      </div>
+      <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-400 hover:bg-red-400/10 transition-all font-display font-600">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       TOAST NOTIFICATIONS
+  ══════════════════════════════════════════════ -->
+  <div id="toast-container" class="fixed bottom-24 md:bottom-8 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Hidden YouTube IFrame API -->
+  <div id="yt-player" class="hidden"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/db.js"></script>
+  <!-- config.js está en .gitignore — copia config.example.js → config.js con tu API key -->
+  <script src="js/config.js"></script>
+  <script src="js/youtube.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
